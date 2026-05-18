@@ -1,0 +1,121 @@
+{
+  "name": "vscode-callgraph",
+  "displayName": "C/C++ Call Graph",
+  "description": "Visualize C/C++ function call relationships",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": ["Programming Languages", "Visualization"],
+  "activationEvents": [
+    "onLanguage:c",
+    "onLanguage:cpp"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "callgraph.showCallGraph",
+        "title": "Show Call Graph",
+        "category": "Call Graph",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "callgraph.showCallGraphTree",
+        "title": "Show Call Graph Tree",
+        "category": "Call Graph"
+      },
+      {
+        "command": "callgraph.refresh",
+        "title": "Refresh Call Graph",
+        "category": "Call Graph",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "callgraph.goToDefinition",
+        "title": "Go to Definition",
+        "category": "Call Graph"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "callgraph.showCallGraph",
+          "when": "editorHasSelection && (editorLangId == c || editorLangId == cpp)",
+          "group": "navigation"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "callgraph.refresh",
+          "when": "view == callgraphTreeView",
+          "group": "navigation"
+        }
+      ]
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "callgraphTreeView",
+          "name": "Call Graph",
+          "when": "callgraph.active"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Call Graph",
+      "properties": {
+        "callgraph.defaultDepth": {
+          "type": "number",
+          "default": 3,
+          "description": "Default expansion depth for call graph"
+        },
+        "callgraph.maxNodes": {
+          "type": "number",
+          "default": 100,
+          "description": "Maximum number of nodes to display"
+        },
+        "callgraph.preferredParser": {
+          "type": "string",
+          "enum": ["auto", "lsp", "tree-sitter"],
+          "default": "auto",
+          "description": "Preferred parser for call graph analysis"
+        },
+        "callgraph.showLineNumbers": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show line numbers in call graph nodes"
+        },
+        "callgraph.lspTimeout": {
+          "type": "number",
+          "default": 5000,
+          "description": "LSP timeout in milliseconds"
+        },
+        "callgraph.cacheSize": {
+          "type": "number",
+          "default": 1000,
+          "description": "LRU cache size for parsed symbols"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "pretest": "npm run compile",
+    "test": "node ./out/test/runTest.js",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.74.0",
+    "@types/node": "18.x",
+    "typescript": "^5.3.0",
+    "esbuild": "^0.19.0",
+    "@vscode/test-cli": "^0.0.4",
+    "@vscode/test-electron": "^2.3.8"
+  },
+  "dependencies": {
+    "web-tree-sitter": "^0.22.0"
+  }
+}
